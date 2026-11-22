@@ -1,29 +1,131 @@
 <!doctype html>
-<html>
-  <head>
-    <style>
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-      }
-      #console {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 20px;
-        font-size: 12px;
-        overflow: auto;
-        box-sizing: border-box;
-        font-family: 'Lucida Console', 'Courier New', 'Menlo';
-        background-color: #131416;
-        color: #c1c2c5;
-      }
-    </style>
-    <script src="src/main.js" defer></script>
-    <title>wobkot</title>
-  </head>
-  <body>
-    <pre id="console"></pre>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Wobkot PS4 exploit host dashboard">
+  <title>Wobkot | PS4 Exploit Host</title>
+  <link rel="stylesheet" href="includes/styles.css">
+  <!-- Cache -->
+  <script>
+  if (window.applicationCache.status=='0')
+  {
+    window.location.replace("cache.html");
+  }
+  </script>
+  <!-- Structur -->
+  <script src="includes/lang.js" defer></script>
+  <script src="includes/themes.js" defer></script>
+  <script src="includes/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">W</div>
+        <div>
+          <p class="brand-name">WOBKOT EXPLOIT</p>
+          <p class="brand-sub" data-i18n="brandSub">Console utility interface</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="control-picker">
+          <label for="payload-select" data-i18n="payloadLabel">Payload</label>
+          <select id="payload-select" class="control-select" aria-label="Select Payload / Pilih Payload">
+            <option value="goldhen" selected>GoldHEN</option>
+            <option value="nexhen">nexHEN</option>
+          </select>
+        </div>
+
+        <div class="control-picker">
+          <label for="theme-select" data-i18n="themeLabel">Theme</label>
+          <select id="theme-select" class="control-select" aria-label="Select Theme / Pilih Tema"></select>
+        </div>
+
+        <div class="control-picker">
+          <label for="lang-select" data-i18n="langLabel">Lang</label>
+          <select id="lang-select" class="control-select" aria-label="Select Language / Pilih Bahasa">
+            <option value="en">EN · English</option>
+            <option value="id">ID · Indonesia</option>
+          </select>
+        </div>
+
+        <div class="top-status">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-i18n="hostStatus">HOST INTERFACE READY</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">PLAYSTATION 4 · EXPLOIT HOST V1.5 BY REZA</div>
+      <h1 id="page-title" data-i18n-html="heroTitle">System <span>Console</span></h1>
+      <p class="intro" data-i18n="introText">Wobkot exploit host interface for supported PS4 firmware. Runtime output and process messages will appear in the console below.</p>
+    </section>
+
+    <section class="meta-grid" aria-label="Host information">
+      <div class="meta-card">
+        <div class="meta-label" data-i18n="metaPlatform">Platform</div>
+        <div class="meta-value">PlayStation 4</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label" data-i18n="metaFirmware">Firmware range</div>
+        <div class="meta-value">9.00 — 14.02</div>
+      </div>
+      <div class="meta-card rate-card" aria-label="Exploit success rate">
+        <div class="rate-head">
+          <div class="meta-label" data-i18n="metaRate">Success rate</div>
+          <button
+            type="button"
+            id="reset-stats-btn"
+            class="reset-btn"
+            data-i18n="resetBtn"
+            title="Reset success rate, success, and fail counters"
+            aria-label="Reset success rate, success, and fail counters"
+          >Reset</button>
+        </div>
+        <div class="rate-top">
+          <span class="rate-pct" id="rate-pct">0.0%</span>
+          <span class="rate-counts">
+            <span data-i18n="shortOk">OK</span> <span class="ok-num" id="ok-count">0</span>
+            ·
+            <span data-i18n="shortFail">FAIL</span> <span class="fail-num" id="fail-count">0</span>
+          </span>
+        </div>
+        <div class="rate-bar" aria-hidden="true">
+          <div class="rate-bar-fill" id="rate-bar-fill"></div>
+        </div>
+      </div>
+      <div class="meta-card clock-card" aria-label="System date and time">
+        <div class="meta-label" data-i18n="metaClock">System clock</div>
+        <div class="clock-time" id="system-time">--:--:--</div>
+        <div class="clock-date" id="system-date">Loading date...</div>
+      </div>
+    </section>
+
+    <section class="terminal-card" aria-label="Runtime console">
+      <div class="terminal-head">
+        <div class="terminal-title">
+          <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-log-label" data-i18n="termTitle">EXECUTION LOG</span>
+        </div>
+        <span class="terminal-tag" data-i18n="termTag">WOBKOT / SYSTEM</span>
+      </div>
+      <div class="terminal-body">
+        <pre id="console" aria-live="polite"></pre>
+      </div>
+      <div class="terminal-foot">
+        <span class="term-foot-output" data-i18n="termFootLeft">● Console output</span>
+        <span class="term-foot-hint" data-i18n="termFootRight">Keep this page open while running</span>
+      </div>
+    </section>
+
+    <footer class="footer" data-i18n="footerText">Credits: Nathan Fargo, ufm42, nhk, Dr.Yenyen, AlAzif, ArabPixel, synacktiv, cow, idlesauce, jordy, ChendoChap, sonic-iso, SISTRo, m0zz, ItsJokerZz</footer>
+  </main>
+
+  <!-- Main Project -->
+  <script src="src/main.js" defer></script>
+</body>
 </html>
