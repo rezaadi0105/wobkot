@@ -151,11 +151,38 @@ async function post_jailbreak() {
   kview(sysent_661_addr).setBInt(8, sy_call, true);
   kview(sysent_661_addr).setUint32(0x2c, sy_thrcnt, true);
 
-  await load_bin();
+  await sleep(200);
+  await load_bin(resolvePayloadPath(), { isMainPayload: true, label: 'Payload' });
 }
 
-async function load_bin() {
-  const bin_u8 = await load_file('src/ps4/payload.bin');
+function resolvePayloadPath() {
+  let selected = 'goldhen';
+
+  if (typeof window !== 'undefined' && window.wobkotPayload) {
+    selected = String(window.wobkotPayload).toLowerCase();
+  } else {
+    try {
+      const saved = localStorage.getItem('wobkot_payload');
+      if (saved) selected = String(saved).toLowerCase();
+    } catch (e) {}
+  }
+
+  switch (selected) {
+    case 'nexhen':
+      return 'payloads/hen/nexhen.bin';
+    case 'goldhen':
+    default:
+      return 'payloads/hen/goldhen.bin';
+  }
+}
+
+async function load_bin(binPath, options = {}) {
+  const isMainPayload = options.isMainPayload !== false;
+  const label = options.label || (isMainPayload ? 'Payload' : 'Addon');
+  const targetPath = binPath || resolvePayloadPath();
+
+  logger.info(`Loading ${label}: ${targetPath}`);
+  const bin_u8 = await load_file(targetPath);
 
   const size = bin_u8.length.alignUp(PAGE_SIZE);
   const prot = PROT_READ | PROT_WRITE | PROT_EXEC;
@@ -170,28 +197,43 @@ async function load_bin() {
   mem.copy(entry_addr, bin_u8.buffer.data(), bin_u8.length);
 
   const pthread_addr_addr = mem.alloc(8);
-
-  if (fn.pthread_create.invoke(pthread_addr_addr, 0, entry_addr, 0)) {
-    throw new Error('Unable to create bin thread !!');
-  }
-
-  const pthread_addr = arw.view(pthread_addr_addr).getBInt(0, true);
-  const pthread_id = arw.view(pthread_addr).getBInt(0, true);
-
-  logger.info(`Created bin thread with id ${pthread_id} !!`);
-
   const ret_addr = mem.alloc(8);
 
-  if (fn.pthread_join.invoke(pthread_addr, ret_addr)) {
-    throw new Error(`Unable to join thread ${pthread_id} !!`);
+  try {
+    if (fn.pthread_create.invoke(pthread_addr_addr, 0, entry_addr, 0)) {
+      throw new Error(`Unable to create bin thread for ${label} !!`);
+    }
+
+    const pthread_addr = arw.view(pthread_addr_addr).getBInt(0, true);
+    const pthread_id = arw.view(pthread_addr).getBInt(0, true);
+
+    logger.info(`Created bin thread with id ${pthread_id} (${label}) !!`);
+
+    if (fn.pthread_join.invoke(pthread_addr, ret_addr)) {
+      throw new Error(`Unable to join thread ${pthread_id} (${label}) !!`);
+    }
+
+    const ret = arw.view(ret_addr).getInt32(0, true);
+    logger.info(`${label} bin returned ${ret} !!`);
+
+    if (isMainPayload && typeof window.wobkotExploitSuccess === 'function') {
+      window.wobkotExploitSuccess('Payload injected');
+    }
+
+    return ret;
+  } finally {
+    mem.free(ret_addr);
+    mem.free(pthread_addr_addr);
   }
-
-  const ret = arw.view(ret_addr).getInt32(0, true);
-
-  logger.info(`bin returned ${ret} !!`);
-
-  mem.free(pthread_addr_addr);
 }
+
+window.wobkotLoadBin = load_bin;
+window.wobkotInjectAddon = function (path, key) {
+  if (!path) {
+    return Promise.reject(new Error('Addon path is empty'));
+  }
+  return load_bin(path, { isMainPayload: false, label: key || 'Addon' });
+};
 
 const impl_map = {
   9: {
