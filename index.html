@@ -1,29 +1,120 @@
 <!doctype html>
-<html>
-  <head>
-    <style>
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-      }
-      #console {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 20px;
-        font-size: 12px;
-        overflow: auto;
-        box-sizing: border-box;
-        font-family: 'Lucida Console', 'Courier New', 'Menlo';
-        background-color: #131416;
-        color: #c1c2c5;
-      }
-    </style>
-    <script src="src/main.js" defer></script>
-    <title>wobkot</title>
-  </head>
-  <body>
-    <pre id="console"></pre>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" id="meta-theme-color" content="#080d18">
+  <meta name="description" content="Wobkot PS4 exploit host dashboard">
+  <title>Wobkot | PS4 Exploit Host</title>
+  <link rel="stylesheet" href="includes/style.css">
+  <script src="includes/themes.js"></script>
+  <script src="includes/lang.js" defer></script>
+  <!-- Cache -->
+  <script>
+  if (window.applicationCache.status=='0')
+  {
+    window.location.replace("cache.html");
+  }
+  </script>
+  <script src="src/main.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">W</div>
+        <div>
+          <p class="brand-name">WOBKOT EXPLOIT</p>
+          <p class="brand-sub" data-i18n="brandSub">Console utility interface</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="control-picker">
+          <label for="theme-select" data-i18n="themeLabel">Theme</label>
+          <select id="theme-select" class="control-select" aria-label="Select Theme / Pilih Tema">
+            <option value="wobkot-cyan">01 · Wobkot Cyan</option>
+            <option value="ps4-blue">02 · PS4 Classic Blue</option>
+            <option value="goldhen">03 · GoldHEN Amber</option>
+            <option value="matrix">04 · Matrix Hacker</option>
+            <option value="crimson">05 · Crimson Blood</option>
+            <option value="cyberpunk">06 · Cyberpunk Neon</option>
+            <option value="dracula">07 · Dracula Night</option>
+            <option value="nord">08 · Nord Frost</option>
+            <option value="emerald">09 · Emerald Forest</option>
+            <option value="sunset">10 · Sunset Blaze</option>
+            <option value="amoled">11 · AMOLED Pure Black</option>
+            <option value="synthwave">12 · Synthwave 84</option>
+            <option value="ocean">13 · Deep Ocean</option>
+            <option value="royal">14 · Royal Amethyst</option>
+            <option value="toxic">15 · Toxic Lime</option>
+            <option value="monokai">16 · Monokai Pro</option>
+            <option value="sakura">17 · Sakura Pink</option>
+            <option value="arctic-light">18 · Arctic Light</option>
+            <option value="solarized-light">19 · Solarized Paper</option>
+            <option value="slate-mono">20 · Monochrome Slate</option>
+          </select>
+        </div>
+
+        <div class="control-picker">
+          <label for="lang-select" data-i18n="langLabel">Lang</label>
+          <select id="lang-select" class="control-select" aria-label="Select Language / Pilih Bahasa">
+            <option value="en">EN · English</option>
+            <option value="id">ID · Indonesia</option>
+          </select>
+        </div>
+
+        <div class="top-status">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-i18n="hostStatus">HOST INTERFACE READY</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">PLAYSTATION 4 · EXPLOIT HOST V1.3 BY REZA</div>
+      <h1 id="page-title" data-i18n-html="heroTitle">System <span>Console</span></h1>
+      <p class="intro" data-i18n="introText">Wobkot exploit host interface for supported PS4 firmware. Runtime output and process messages will appear in the console below.</p>
+    </section>
+
+    <section class="meta-grid" aria-label="Host information">
+      <div class="meta-card">
+        <div class="meta-label" data-i18n="metaPlatform">Platform</div>
+        <div class="meta-value">PlayStation 4</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label" data-i18n="metaFirmware">Firmware range</div>
+        <div class="meta-value">9.00 — 14.02</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label" data-i18n="metaOutput">Output</div>
+        <div class="meta-value" data-i18n="metaOutputVal">Live runtime console</div>
+      </div>
+      <div class="meta-card clock-card" aria-label="System date and time">
+        <div class="meta-label" data-i18n="metaClock">System clock</div>
+        <div class="clock-time" id="system-time">--:--:--</div>
+        <div class="clock-date" id="system-date">Loading date...</div>
+      </div>
+    </section>
+
+    <section class="terminal-card" aria-label="Runtime console">
+      <div class="terminal-head">
+        <div class="terminal-title">
+          <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-log-label" data-i18n="termTitle">EXECUTION LOG</span>
+        </div>
+        <span class="terminal-tag" data-i18n="termTag">WOBKOT / SYSTEM</span>
+      </div>
+      <div class="terminal-body">
+        <pre id="console" aria-live="polite"></pre>
+      </div>
+      <div class="terminal-foot">
+        <span class="term-foot-output" data-i18n="termFootLeft">● Console output</span>
+        <span class="term-foot-hint" data-i18n="termFootRight">Keep this page open while running</span>
+      </div>
+    </section>
+
+    <footer class="footer" data-i18n="footerText">Wobkot PS4 Exploit Host · Interface refresh</footer>
+  </main>
+</body>
 </html>
