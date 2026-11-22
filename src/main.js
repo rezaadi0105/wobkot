@@ -44,6 +44,8 @@ window.onunhandledrejection = function (event) {
   }
 
   logger.error(msg);
+  logger.info('Exploit failed, shutdown your console then try again !!');
+  return false;
 };
 
 function load_script(src) {
