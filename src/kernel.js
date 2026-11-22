@@ -632,8 +632,6 @@ async function kernel_main() {
 
     await post_jailbreak();
   }
-
-  logger.info('===END===');
 }
 //#endregion
 //#region Structs
