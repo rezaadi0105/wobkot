@@ -44,7 +44,34 @@ window.onunhandledrejection = function (event) {
   }
 
   logger.error(msg);
+  window.wobkotExploitFail('Exploit failed, shutdown your console then try again !!');
+  return false;
 };
+
+const SESSION_GUARD_KEY = 'wobkot_main_executed_v1';
+
+function hasRunInSession() {
+  if (window.__WOBKOT_SKIP_MAIN_JS__ || window.__WOBKOT_MAIN_RAN__) {
+    return true;
+  }
+
+  try {
+    return window.sessionStorage && window.sessionStorage.getItem(SESSION_GUARD_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function markRunInSession() {
+  window.__WOBKOT_MAIN_RAN__ = true;
+
+  try {
+    if (window.sessionStorage) {
+      window.sessionStorage.setItem(SESSION_GUARD_KEY, '1');
+    }
+  } catch (_) {
+  }
+}
 
 function load_script(src) {
   return new Promise((resolve, reject) => {
@@ -70,6 +97,13 @@ async function load_file(src) {
 }
 
 async function main() {
+  if (hasRunInSession()) {
+    logger.debug('main.js skipped: already executed in this browser session.');
+    return;
+  }
+
+  markRunInSession();
+
   await load_script('src/misc.js');
 
   version.init();
@@ -87,6 +121,16 @@ async function main() {
 
   await load_script('src/userland.js');
   await userland_main();
+
+  // Check if system is already jailbroken via setuid(0) ROP call (syscall 0x17 = 23)
+  const setuid_fn = new NativeFunction(0x17, "number");
+  const setuid_res = setuid_fn.invoke(0);
+  logger.info(`Early jailbreak check (setuid 0) returned: ${setuid_res}`);
+
+  if (setuid_res === 0) {
+    logger.info("System is ALREADY jailbroken! Skipping kernel exploit chain to prevent Kernel Panic.");
+    return;
+  }
 
   await load_script('src/kernel.js');
   await kernel_main();
