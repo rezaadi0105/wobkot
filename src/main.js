@@ -48,6 +48,31 @@ window.onunhandledrejection = function (event) {
   return false;
 };
 
+const SESSION_GUARD_KEY = 'wobkot_main_executed_v1';
+
+function hasRunInSession() {
+  if (window.__WOBKOT_SKIP_MAIN_JS__ || window.__WOBKOT_MAIN_RAN__) {
+    return true;
+  }
+
+  try {
+    return window.sessionStorage && window.sessionStorage.getItem(SESSION_GUARD_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function markRunInSession() {
+  window.__WOBKOT_MAIN_RAN__ = true;
+
+  try {
+    if (window.sessionStorage) {
+      window.sessionStorage.setItem(SESSION_GUARD_KEY, '1');
+    }
+  } catch (_) {
+  }
+}
+
 function load_script(src) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -72,6 +97,13 @@ async function load_file(src) {
 }
 
 async function main() {
+  if (hasRunInSession()) {
+    logger.debug('skipped: already executed in this browser session.');
+    return;
+  }
+
+  markRunInSession();
+
   await load_script('src/misc.js');
 
   version.init();
